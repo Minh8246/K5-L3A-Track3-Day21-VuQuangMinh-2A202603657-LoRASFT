@@ -9,11 +9,11 @@ Link adapter / GGUF: (https://drive.google.com/drive/folders/1XKvSGlPJLJ587h8D7n
 Trong 1194 token chỉ có 37 token được tính loss, đó là câu gán xe XL-89.
 phần tool_response nên bị loại khỏi loss vì model không nên học cách tự viết ra kết quả tool, nếu không thì nó tự bịa ra kết quả tool thay vì chờ kết quả thật, model chỉ viết lệnh gọi tool, rồi chờ backend chạy tool trên DB trả về dữ liệu thật.
 mode everything chấm 1194 token, decision chỉ chiếm 3%, phần lớn số token chấm thêm đó là từ system prompt và tool result. model chỉ nên bị chấm bước làm có đúng không chứ không nên được chấm token từ system prompt và tool, nếu chấm cả những phần đó thì không đánh giá đúng năng lực của model.
-phần <|im_end|> phải được chấm , vì nếu không chấm thì model sẽ không biết cần thêm <|im_end|> và  khi chạy thật , backend không tách được các phần ra, không biết model đã suy nghĩ xong chưa , khiến cho backend chờ vô hạn 
+phần <|im_end|> phải được chấm , vì nếu không chấm thì model sẽ không biết cần thêm <|im_end|> và  khi chạy thật , backend không tách được các phần ra, không biết model đã nói xong chưa, nên model cứ viết tiếp đến giới hạn 160 token mới bị cắt, và phần viết thừa có thể chứa kết quả tool tự bịa.
 
 ## 2 · Train
 Config: r=16, α=32, target all-linear, lr 2e-4, 1 epoch (effective batch 8, 130 steps, Colab T4 fp16) · rows: 1040 (supervised 3.08% token) · thời gian: 11.8 phút.
-loss đã giảm nghĩa là model đã đoán đúng nhiều hơn nhưng chưa chứng minh được model có học được tốt không, vì có thể nó chỉ học thuộc 1040 bài mẫu
+Loss giảm từ 0.6454 (step 5) xuống 0.0046 (step 130), nghĩa là model đã đoán đúng nhiều hơn trên dữ liệu train, nhưng chưa chứng minh được model có học được tốt không, vì có thể nó chỉ học thuộc 1040 bài mẫu. Phải xem pass^k trên dev ở §3 mới kết luận được.
 
 ## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = 3)
 
